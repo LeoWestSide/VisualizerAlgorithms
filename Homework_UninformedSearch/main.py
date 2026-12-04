@@ -4,6 +4,11 @@ from tkinter import ttk, messagebox
 from algorithms.bfs import bfs_with_stats, get_actions
 from algorithms.dfs import dfs_clean_all
 from algorithms.ucs import ucs, get_actions as ucs_get_actions
+from algorithms.dls import dls_clean_all
+from algorithms.ids import ids_clean_all
+from algorithms.gbfs import gbfs_with_stats
+from algorithms.astar import astar_with_stats
+from algorithms.rbfs import rbfs_with_stats
 
 ROWS = 6
 COLS = 6
@@ -32,13 +37,14 @@ COLORS = {
 class VacuumCleanerApp:
     def __init__(self, root):
         self.root = root
-        self.root.title("Vacuum Cleaner | Uninformed Search Simulator")
+        self.root.title("Vacuum Cleaner | Search Algorithm Simulator")
         self.root.geometry("1180x790")
         self.root.minsize(1050, 720)
         self.root.configure(bg=COLORS["background"])
 
         self.algorithm = tk.StringVar(value="BFS")
         self.speed = tk.IntVar(value=350)
+        self.depth_limit = tk.IntVar(value=10)
         self.start = None
         self.goal = None
         self.selection_mode = None
@@ -76,7 +82,7 @@ class VacuumCleanerApp:
         header = ttk.Frame(self.root)
         header.pack(fill="x", padx=24, pady=(18, 14))
         ttk.Label(header, text="VACUUM CLEANER", style="Title.TLabel").pack(anchor="w")
-        ttk.Label(header, text="Mô phỏng thuật toán tìm kiếm không thông tin · BFS / DFS / UCS", style="Subtitle.TLabel").pack(anchor="w", pady=(3, 0))
+        ttk.Label(header, text="Mô phỏng thuật toán tìm kiếm · BFS / DFS / UCS / DLS / IDS / GBFS / A* / RBFS", style="Subtitle.TLabel").pack(anchor="w", pady=(3, 0))
 
         body = ttk.Frame(self.root)
         body.pack(fill="both", expand=True, padx=24, pady=(0, 20))
@@ -106,9 +112,18 @@ class VacuumCleanerApp:
 
         ttk.Label(right, text="CONTROL CENTER", style="Section.TLabel").pack(anchor="w")
         ttk.Label(right, text="Algorithm", style="Muted.TLabel").pack(anchor="w", pady=(12, 4))
-        self.algorithm_box = ttk.Combobox(right, textvariable=self.algorithm, values=["BFS", "DFS", "UCS"], state="readonly")
+        self.algorithm_box = ttk.Combobox(right, textvariable=self.algorithm, values=["BFS", "DFS", "UCS", "DLS", "IDS", "GBFS", "A*", "RBFS"], state="readonly")
         self.algorithm_box.pack(fill="x")
         self.algorithm_box.bind("<<ComboboxSelected>>", self._on_algorithm_change)
+
+        depth_row = ttk.Frame(right, style="Panel.TFrame")
+        depth_row.pack(fill="x", pady=(10, 0))
+        ttk.Label(depth_row, text="DLS depth limit", style="Muted.TLabel").pack(side="left")
+        self.depth_spin = ttk.Spinbox(
+            depth_row, from_=0, to=100, increment=1,
+            textvariable=self.depth_limit, width=7
+        )
+        self.depth_spin.pack(side="right")
 
         select_row = ttk.Frame(right, style="Panel.TFrame")
         select_row.pack(fill="x", pady=(10, 0))
@@ -220,7 +235,7 @@ class VacuumCleanerApp:
         self.status_var.set(f"Đã chọn {pos}.")
 
     def _set_selection(self, mode):
-        if mode == "goal" and self.algorithm.get() == "DFS":
+        if mode == "goal" and self.algorithm.get() in ("DFS", "DLS", "IDS"):
             self.status_var.set("DFS duyệt toàn bộ môi trường, không cần Goal.")
             return
         self.selection_mode = mode
@@ -228,14 +243,26 @@ class VacuumCleanerApp:
 
     def _update_selection_label(self):
         start_text = str(self.start) if self.start else "chưa chọn"
-        goal_text = str(self.goal) if self.goal else "không dùng" if self.algorithm.get() == "DFS" else "chưa chọn"
+        goal_text = str(self.goal) if self.goal else "không dùng" if self.algorithm.get() in ("DFS", "DLS", "IDS") else "chưa chọn"
         self.selection_label.config(text=f"Start: {start_text}  |  Goal: {goal_text}")
 
     def _update_mode_text(self):
-        is_dfs = self.algorithm.get() == "DFS"
-        self.goal_btn.config(state="disabled" if is_dfs else "normal")
+        algorithm = self.algorithm.get()
+        is_clean_all = algorithm in ("DFS", "DLS", "IDS")
+        self.goal_btn.config(state="disabled" if is_clean_all else "normal")
+        self.depth_spin.config(state="normal" if algorithm == "DLS" else "disabled")
         self._update_selection_label()
-        self.status_var.set("DFS: chọn Start để bắt đầu duyệt và làm sạch toàn bộ ô." if is_dfs else f"{self.algorithm.get()}: chọn Start và Goal.")
+
+        if algorithm == "DFS":
+            message = "DFS: chọn Start để duyệt và làm sạch toàn bộ ô."
+        elif algorithm == "DLS":
+            message = "DLS: chọn Start và thiết lập Depth Limit để làm sạch môi trường."
+        elif algorithm == "IDS":
+            message = "IDS: chọn Start để tăng dần giới hạn độ sâu và làm sạch môi trường."
+        else:
+            message = f"{algorithm}: chọn Start và Goal."
+
+        self.status_var.set(message)
 
     def _on_algorithm_change(self, _event=None):
         self._pause()
@@ -245,13 +272,17 @@ class VacuumCleanerApp:
     def _run_algorithm(self):
         self._pause()
         algorithm = self.algorithm.get()
+
         if self.start is None:
             messagebox.showwarning("Missing Start", "Hãy chọn vị trí Start trước.")
             return
-        if algorithm in ("BFS", "UCS") and self.goal is None:
+
+        if algorithm in ("BFS", "UCS", "GBFS", "A*", "RBFS") and self.goal is None:
             messagebox.showwarning("Missing Goal", "Hãy chọn vị trí Goal trước.")
             return
+
         self._clear_run()
+
         try:
             if algorithm == "BFS":
                 path, visited_count = bfs_with_stats(self.start, self.goal)
@@ -261,6 +292,7 @@ class VacuumCleanerApp:
                 self.path_cells = set(path)
                 movement = len(path) - 1
                 cost = movement
+
             elif algorithm == "UCS":
                 path, cost, visited_count = ucs(self.start, self.goal)
                 if path is None:
@@ -268,13 +300,64 @@ class VacuumCleanerApp:
                 self.actions = ucs_get_actions(path)
                 self.path_cells = set(path)
                 movement = len(path) - 1
-            else:
+
+            elif algorithm == "GBFS":
+                path, visited_count = gbfs_with_stats(self.start, self.goal)
+                if path is None:
+                    raise ValueError("GBFS không tìm thấy đường đi.")
+                self.actions = get_actions(path)
+                self.path_cells = set(path)
+                movement = len(path) - 1
+                cost = movement
+
+            elif algorithm == "A*":
+                path, visited_count = astar_with_stats(self.start, self.goal)
+                if path is None:
+                    raise ValueError("A* không tìm thấy đường đi.")
+                self.actions = get_actions(path)
+                self.path_cells = set(path)
+                movement = len(path) - 1
+                cost = movement
+
+            elif algorithm == "RBFS":
+                path, visited_count = rbfs_with_stats(self.start, self.goal)
+                if path is None:
+                    raise ValueError("RBFS không tìm thấy đường đi.")
+                self.actions = get_actions(path)
+                self.path_cells = set(path)
+                movement = len(path) - 1
+                cost = movement
+
+            elif algorithm == "DFS":
                 result = dfs_clean_all(self.start)
                 self.actions = result["actions"]
                 self.path_cells = set(tuple(p) for p in result["cleaned_cells"])
                 visited_count = result["visited_count"]
                 movement = result["movement_steps"]
                 cost = "—"
+
+            elif algorithm == "DLS":
+                limit = self.depth_limit.get()
+                if limit < 0:
+                    raise ValueError("Depth Limit phải lớn hơn hoặc bằng 0.")
+
+                result = dls_clean_all(self.start, depth_limit=limit)
+                self.actions = result["actions"]
+                self.path_cells = set(tuple(p) for p in result["cleaned_cells"])
+                visited_count = result["visited_count"]
+                movement = result["movement_steps"]
+                cost = "—"
+
+            elif algorithm == "IDS":
+                result = ids_clean_all(self.start)
+                self.actions = result["actions"]
+                self.path_cells = set(tuple(p) for p in result["cleaned_cells"])
+                visited_count = result["visited_count"]
+                movement = result["movement_steps"]
+                cost = "—"
+
+            else:
+                raise ValueError("Thuật toán chưa được hỗ trợ.")
 
             self.current_position = self.start
             self.metric_vars["visited"].set(str(visited_count))
@@ -285,11 +368,29 @@ class VacuumCleanerApp:
             self.cleaned_cells.clear()
             self.trace.delete(0, "end")
             self._draw_grid()
+
             for i, action in enumerate(self.actions, 1):
                 pos = tuple(action["position"])
                 self.trace.insert("end", f"{i:03d}  {action['action']:<5}  {pos}")
-            self._set_playback_enabled(True)
-            self.status_var.set(f"{algorithm} đã chạy xong. Nhấn Play hoặc Step để xem mô phỏng.")
+
+            self._set_playback_enabled(bool(self.actions))
+
+            if algorithm == "DLS" and not result["success"]:
+                self.status_var.set(
+                    f"DLS đạt Depth Limit = {result['depth_limit']}. "
+                    f"Đã làm sạch {visited_count}/{ROWS * COLS} ô. "
+                    f"Cutoff: {result['cutoff']}."
+                )
+            elif algorithm == "IDS":
+                self.status_var.set(
+                    f"IDS tìm thấy lời giải sau {result['total_iterations']} iterations. "
+                    f"Depth limit cuối: {result['depth_limit']}."
+                )
+            else:
+                self.status_var.set(
+                    f"{algorithm} đã chạy xong. Nhấn Play hoặc Step để xem mô phỏng."
+                )
+
         except Exception as exc:
             messagebox.showerror("Algorithm error", str(exc))
             self.status_var.set(f"Lỗi: {exc}")
