@@ -25,7 +25,11 @@ Không cần Flask, Tailwind, JavaScript hoặc cài thêm package bên ngoài.
 - `algorithms/bfs.py`: BFS (giữ nguyên thuật toán gốc).
 - `algorithms/dfs.py`: DFS clean-all (giữ nguyên thuật toán gốc).
 - `algorithms/ucs.py`: UCS (giữ nguyên thuật toán gốc).
-
+- `algorithms/dls.py`: DLS (giữ nguyên thuật toán gốc).
+- `algorithms/ids.py`: IDS (giữ nguyên thuật toán gốc).
+- `algorithms/gbfs.py`: GBFS (giữ nguyên thuật toán gốc).
+- `algorithms/astar.py`: A* (giữ nguyên thuật toán gốc).
+- `algorithms/rbfs.py`: RBFS (giữ nguyên thuật toán gốc).
 ## Quy ước hiển thị
 
 - Xanh lá: Start; cam: Goal; xanh ngọc: ô đã làm sạch.
