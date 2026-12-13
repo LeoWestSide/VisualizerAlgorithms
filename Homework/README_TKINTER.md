@@ -11,13 +11,11 @@ python main.py
 Không cần Flask, Tailwind, JavaScript hoặc cài thêm package bên ngoài.
 
 ## Điều khiển
-
-- Chọn thuật toán BFS, DFS hoặc UCS.
+- Chọn một trong các thuật toán, tương ứng với các nhóm thuật toán
 - Nhấn **Set Start**, sau đó nhấp một ô trong lưới 6x6.
 - Với BFS/UCS, chọn thêm **Set Goal**.
-- Nhấn **RUN ALGORITHM** để tính toán và tạo danh sách action.
-- Dùng **Play**, **Pause**, **Step** để theo dõi từng action.
-- **Clear run** xóa kết quả mô phỏng nhưng giữ Start/Goal; **Reset** xóa toàn bộ môi trường.
+- Dùng **Run**, **Pause**, **Step**, **Replay** để theo dõi từng action.
+- **Clear** xóa kết quả mô phỏng 
 
 ## Cấu trúc
 
