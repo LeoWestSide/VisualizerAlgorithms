@@ -30,8 +30,6 @@ Không cần Flask, Tailwind, JavaScript hoặc cài thêm package bên ngoài.
 - `algorithms/gbfs.py`: GBFS (giữ nguyên thuật toán gốc).
 - `algorithms/astar.py`: A* (giữ nguyên thuật toán gốc).
 - `algorithms/rbfs.py`: RBFS (giữ nguyên thuật toán gốc).
-## Quy ước hiển thị
-
-- Xanh lá: Start; cam: Goal; xanh ngọc: ô đã làm sạch.
-- Tím: vị trí Agent hiện tại; xanh dương: các ô thuộc đường đi được tìm thấy.
-- Action Trace hiển thị tuần tự các hành động mà thuật toán sinh ra.
+- `algorithms/hill_climbing.py`: Hill Climbing (giữ nguyên thuật toán gốc).
+- `algorithms/sa.py: Simulated Annealing (giữ nguyên thuật toán gốc).
+- `algorithms/lbs.py`: Local Beam Search (giữ nguyên thuật toán gốc).
