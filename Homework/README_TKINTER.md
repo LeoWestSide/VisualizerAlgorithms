@@ -31,5 +31,5 @@ Không cần Flask, Tailwind, JavaScript hoặc cài thêm package bên ngoài.
 - `algorithms/astar.py`: A* (giữ nguyên thuật toán gốc).
 - `algorithms/rbfs.py`: RBFS (giữ nguyên thuật toán gốc).
 - `algorithms/hill_climbing.py`: Hill Climbing (giữ nguyên thuật toán gốc).
-- `algorithms/sa.py: Simulated Annealing (giữ nguyên thuật toán gốc).
+- `algorithms/sa.py`: Simulated Annealing (giữ nguyên thuật toán gốc).
 - `algorithms/lbs.py`: Local Beam Search (giữ nguyên thuật toán gốc).
